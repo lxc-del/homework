@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>增强响应式设计 - 显著布局变化</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 全局样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 导航栏样式 - 大屏幕显示为水平 */
+        header {
+            background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
+            color: white;
+            padding: 25px 0;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .logo i {
+            color: #FFD700;
+            font-size: 2.2rem;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 35px;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.2rem;
+            padding: 10px 15px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 15px;
+            width: 0;
+            height: 3px;
+            background-color: #FFD700;
+            transition: width 0.3s;
+        }
+        
+        .nav-links a:hover::after {
+            width: calc(100% - 30px);
+        }
+        
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            z-index: 1001;
+        }
+        
+        /* 主要内容区 - 大屏幕为左右布局 */
+        .hero {
+            padding: 80px 0;
+            background: linear-gradient(to bottom, #ffffff 0%, #f0f8ff 100%);
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        .hero-content {
+            display: flex;
+            align-items: center;
+            gap: 60px;
+        }
+        
+        .hero-text {
+            flex: 1;
+        }
+        
+        .hero-image {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .hero-image img {
+            max-width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            border: 5px solid white;
+        }
+        
+        h1 {
+            font-size: 3.2rem;
+            margin-bottom: 25px;
+            color: #1a2980;
+            line-height: 1.2;
+        }
+        
+        .subtitle {
+            font-size: 1.4rem;
+            color: #555;
+            margin-bottom: 40px;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: linear-gradient(to right, #1a2980, #26d0ce);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(26, 41, 128, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(26, 41, 128, 0.4);
+        }
+        
+        /* 特性部分 - 大屏幕为4列布局 */
+        .features {
+            padding: 100px 0;
+            background-color: white;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+            color: #1a2980;
+            font-size: 2.8rem;
+            position: relative;
+            padding-bottom: 20px;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 5px;
+            background: linear-gradient(to right, #1a2980, #26d0ce);
+            border-radius: 5px;
+        }
+        
+        .features-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+        
+        .feature-card {
+            flex: 1;
+            min-width: 250px;
+            background: white;
+            border-radius: 15px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            border-top: 6px solid #26d0ce;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .feature-icon {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            color: white;
+            font-size: 2.5rem;
+            box-shadow: 0 8px 20px rgba(26, 41, 128, 0.3);
+        }
+        
+        .feature-card h3 {
+            margin-bottom: 20px;
+            color: #1a2980;
+            font-size: 1.6rem;
+        }
+        
+        /* 页脚 */
+        footer {
+            background: linear-gradient(135deg, #1a2980 0%, #0f1a5c 100%);
+            color: white;
+            padding: 70px 0 30px;
+            clip-path: polygon(0 5%, 100% 0, 100% 100%, 0 100%);
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 50px;
+            margin-bottom: 50px;
+        }
+        
+        .footer-column {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .footer-column h3 {
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            position: relative;
+            padding-bottom: 15px;
+        }
+        
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 4px;
+            background-color: #26d0ce;
+            border-radius: 2px;
+        }
+        
+        .footer-links {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+        
+        .footer-links a {
+            color: #b0c4de;
+            text-decoration: none;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .footer-links a:hover {
+            color: #26d0ce;
+            transform: translateX(5px);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            color: #b0c4de;
+            font-size: 1rem;
+        }
+        
+        /* 断点指示器 */
+        .breakpoint-indicator {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: rgba(26, 41, 128, 0.9);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            z-index: 1000;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 3px solid white;
+        }
+        
+        .breakpoint-icon {
+            font-size: 1.5rem;
+        }
+        
+        .highlight {
+            color: #1a2980;
+            font-weight: 800;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .accent {
+            color: #26d0ce;
+            font-weight: 700;
+        }
+        
+        /* 断点1: 大平板/小桌面 (1025px - 1200px) */
+        @media screen and (max-width: 1200px) {
+            .container {
+                max-width: 100%;
+                padding: 0 30px;
+            }
+            
+            h1 {
+                font-size: 2.8rem;
+            }
+            
+            .hero-content {
+                gap: 40px;
+            }
+            
+            .features-grid {
+                gap: 30px;
+            }
+            
+            .feature-card {
+                flex-basis: calc(50% - 30px);
+                min-width: auto;
+            }
+            
+            .breakpoint-indicator {
+                background-color: #FF9800;
+            }
+            
+            .breakpoint-indicator::before {
+                content: "断点1: ";
+                font-weight: 700;
+            }
+            
+            .section-title {
+                font-size: 2.5rem;
+            }
+        }
+        
+        /* 断点2: 平板 (769px - 1024px) - 显著变化 */
+        @media screen and (max-width: 1024px) {
+            .hero-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 50px;
+            }
+            
+            .hero-text, .hero-image {
+                width: 100%;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1.3rem;
+            }
+            
+            .features-grid {
+                justify-content: center;
+            }
+            
+            .feature-card {
+                flex-basis: calc(50% - 30px);
+                max-width: calc(50% - 30px);
+            }
+            
+            .nav-links {
+                gap: 20px;
+            }
+            
+            /* 导航栏背景变化 */
+            header {
+                background: linear-gradient(135deg, #0f1a5c 0%, #1a2980 100%);
+            }
+            
+            .breakpoint-indicator {
+                background-color: #2196F3;
+                bottom: 80px;
+            }
+            
+            .breakpoint-indicator::before {
+                content: "断点2: ";
+                font-weight: 700;
+            }
+            
+            .section-title {
+                font-size: 2.2rem;
+            }
+            
+            /* 页脚布局变化 */
+            .footer-column {
+                flex-basis: calc(50% - 50px);
+            }
+            
+            /* 英雄区域边框变化 */
+            .hero {
+                border-bottom: 5px solid #26d0ce;
+            }
+        }
+        
+        /* 断点3: 大手机 (577px - 768px) - 显著变化 */
+        @media screen and (max-width: 768px) {
+            .navbar {
+                flex-wrap: wrap;
+            }
+            
+            .menu-toggle {
+                display: block;
+            }
+            
+            /* 导航菜单变为垂直滑动菜单 */
+            .nav-links {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100vh;
+                background: rgba(26, 41, 128, 0.98);
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 25px;
+                z-index: 999;
+                padding: 20px;
+            }
+            
+            .nav-links.active {
+                display: flex;
+                animation: slideDown 0.5s ease-out;
+            }
+            
+            @keyframes slideDown {
+                from { opacity: 0; transform: translateY(-20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            
+            .nav-links li {
+                width: 100%;
+                text-align: center;
+            }
+            
+            .nav-links a {
+                font-size: 1.4rem;
+                padding: 15px 20px;
+                justify-content: center;
+                border-radius: 10px;
+                background-color: rgba(255, 255, 255, 0.1);
+            }
+            
+            .feature-card {
+                flex-basis: 100%;
+                max-width: 100%;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+            
+            .hero {
+                padding: 60px 0;
+                background: linear-gradient(to bottom, #ffffff 0%, #e6f7ff 100%);
+            }
+            
+            .btn {
+                padding: 14px 35px;
+                font-size: 1.1rem;
+            }
+            
+            .breakpoint-indicator {
+                background-color: #4CAF50;
+                bottom: 130px;
+                flex-direction: column;
+                text-align: center;
+                padding: 12px 15px;
+            }
+            
+            .breakpoint-indicator::before {
+                content: "断点3: ";
+                font-weight: 700;
+            }
+            
+            /* 特性卡片背景变化 */
+            .feature-card {
+                background: linear-gradient(to bottom, #ffffff 0%, #f8fdff 100%);
+                border-top: 6px solid #FF9800;
+            }
+        }
+        
+        /* 断点4: 小手机 (401px - 576px) - 显著变化 */
+        @media screen and (max-width: 576px) {
+            h1 {
+                font-size: 1.9rem;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+                margin-bottom: 40px;
+            }
+            
+            .hero {
+                padding: 50px 0;
+            }
+            
+            .features {
+                padding: 70px 0;
+            }
+            
+            .feature-card {
+                padding: 30px 20px;
+                border-top: 6px solid #2196F3;
+            }
+            
+            .footer-column {
+                flex-basis: 100%;
+            }
+            
+            .footer-content {
+                gap: 40px;
+            }
+            
+            .btn {
+                padding: 12px 30px;
+                font-size: 1rem;
+                width: 100%;
+                text-align: center;
+            }
+            
+            .logo {
+                font-size: 1.6rem;
+            }
+            
+            .container {
+                padding: 0 20px;
+            }
+            
+            .breakpoint-indicator {
+                background-color: #E91E63;
+                bottom: 180px;
+                font-size: 0.9rem;
+            }
+            
+            .breakpoint-indicator::before {
+                content: "断点4: ";
+                font-weight: 700;
+            }
+            
+            /* 页脚背景变化 */
+            footer {
+                background: linear-gradient(135deg, #0a1142 0%, #1a2980 100%);
+            }
+        }
+        
+        /* 断点5: 超小设备 (≤ 400px) - 最显著变化 */
+        @media screen and (max-width: 400px) {
+            h1 {
+                font-size: 1.7rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .feature-icon {
+                width: 75px;
+                height: 75px;
+                font-size: 2rem;
+            }
+            
+            .hero-image img {
+                border-width: 3px;
+            }
+            
+            .logo i {
+                font-size: 1.8rem;
+            }
+            
+            .breakpoint-indicator {
+                background-color: #9C27B0;
+                bottom: 230px;
+                right: 15px;
+                left: 15px;
+                text-align: center;
+                justify-content: center;
+            }
+            
+            .breakpoint-indicator::before {
+                content: "断点5: ";
+                font-weight: 700;
+            }
+            
+            /* 特性部分背景变化 */
+            .features {
+                background-color: #f0f8ff;
+            }
+            
+            /* 导航栏高度减小 */
+            header {
+                padding: 15px 0;
+            }
+        }
+        
+        /* 响应式设计展示面板 */
+        .responsive-info {
+            background-color: rgba(26, 41, 128, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 50px;
+            border-left: 6px solid #26d0ce;
+        }
+        
+        .responsive-info h3 {
+            color: #1a2980;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .breakpoint-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .breakpoint-item {
+            flex: 1;
+            min-width: 150px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border-top: 4px solid #1a2980;
+        }
+        
+        .breakpoint-color {
+            width: 100%;
+            height: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        
+        /* 断点颜色标识 */
+        .color-1 { background-color: #1a2980; }
+        .color-2 { background-color: #FF9800; }
+        .color-3 { background-color: #2196F3; }
+        .color-4 { background-color: #4CAF50; }
+        .color-5 { background-color: #E91E63; }
+        .color-6 { background-color: #9C27B0; }
+    </style>
+</head>
+<body>
+    <!-- 断点指示器 -->
+    <div class="breakpoint-indicator">
+        <i class="fas fa-desktop breakpoint-icon"></i>
+        <div>
+            <span id="breakpoint-name">桌面 (>1200px)</span>
+            <div id="breakpoint-range">1200px以上</div>
+        </div>
+    </div>
+    
+    <!-- 导航栏 -->
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <div class="logo">
+                    <i class="fas fa-layer-group"></i>
+                    <span>响应式设计</span>
+                </div>
+                
+                <button class="menu-toggle" id="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="#"><i class="fas fa-home"></i> 首页</a></li>
+                    <li><a href="#"><i class="fas fa-th-large"></i> 特性</a></li>
+                    <li><a href="#"><i class="fas fa-image"></i> 案例</a></li>
+                    <li><a href="#"><i class="fas fa-code"></i> 教程</a></li>
+                    <li><a href="#"><i class="fas fa-phone-alt"></i> 联系</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    
+    <!-- 主要内容区 -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1>响应式设计：<span class="highlight">显著</span>的<span class="accent">布局变化</span></h1>
+                    <p class="subtitle">
+                        此页面展示了使用Flexbox和媒体查询实现的增强响应式设计。调整浏览器窗口大小，观察布局、颜色和排列方式的显著变化。每个断点都有明显的视觉差异。
+                    </p>
+                    <a href="#features" class="btn">探索响应式特性</a>
+                </div>
+                <div class="hero-image">
+                    <img src="https://images.unsplash.com/photo-1558655146-364adaf1fcc9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80" alt="响应式设计示意图">
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 特性部分 -->
+    <section class="features" id="features">
+        <div class="container">
+            <h2 class="section-title">响应式设计特性</h2>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>移动优先</h3>
+                    <p>设计从小屏幕设备开始，然后逐步增强到大屏幕设备，确保在所有设备上都有良好体验。</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-columns"></i>
+                    </div>
+                    <h3>灵活布局</h3>
+                    <p>使用Flexbox创建灵活的布局，元素可以根据可用空间自动调整大小和位置。</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h3>媒体查询</h3>
+                    <p>通过CSS媒体查询，根据设备特性（如屏幕宽度）应用不同的样式规则。</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-fast-forward"></i>
+                    </div>
+                    <h3>快速加载</h3>
+                    <p>响应式设计通常结合优化技术，确保页面在不同设备上都能快速加载。</p>
+                </div>
+            </div>
+            
+            <!-- 响应式信息面板 -->
+            <div class="responsive-info">
+                <h3><i class="fas fa-ruler-combined"></i> 响应式断点设计</h3>
+                <p>此页面使用了5个主要断点，每个断点都有明显的布局变化：</p>
+                
+                <div class="breakpoint-list">
+                    <div class="breakpoint-item">
+                        <div class="breakpoint-color color-1"></div>
+                        <strong>桌面</strong>
+                        <p>>1200px</p>
+                    </div>
+                    <div class="breakpoint-item">
+                        <div class="breakpoint-color color-2"></div>
+                        <strong>大平板</strong>
+                        <p>1025-1200px</p>
+                    </div>
+                    <div class="breakpoint-item">
+                        <div class="breakpoint-color color-3"></div>
+                        <strong>平板</strong>
+                        <p>769-1024px</p>
+                    </div>
+                    <div class="breakpoint-item">
+                        <div class="breakpoint-color color-4"></div>
+                        <strong>大手机</strong>
+                        <p>577-768px</p>
+                    </div>
+                    <div class="breakpoint-item">
+                        <div class="breakpoint-color color-5"></div>
+                        <strong>小手机</strong>
+                        <p>401-576px</p>
+                    </div>
+                    <div class="breakpoint-item">
+                        <div class="breakpoint-color color-6"></div>
+                        <strong>超小设备</strong>
+                        <p>≤400px</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>关于响应式设计</h3>
+                    <p>响应式网页设计是一种使网站能够在各种设备和屏幕尺寸上正确显示的技术。通过使用Flexbox和媒体查询，我们可以创建适应任何屏幕的布局。</p>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>核心技术</h3>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fab fa-html5"></i> HTML5 语义化</a></li>
+                        <li><a href="#"><i class="fab fa-css3-alt"></i> CSS3 Flexbox/Grid</a></li>
+                        <li><a href="#"><i class="fas fa-code"></i> 媒体查询</a></li>
+                        <li><a href="#"><i class="fas fa-mobile-alt"></i> 移动优先</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>布局变化</h3>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fas fa-desktop"></i> 桌面: 4列布局</a></li>
+                        <li><a href="#"><i class="fas fa-tablet-alt"></i> 平板: 2列布局</a></li>
+                        <li><a href="#"><i class="fas fa-mobile-alt"></i> 手机: 1列布局</a></li>
+                        <li><a href="#"><i class="fas fa-hamburger"></i> 导航: 汉堡菜单</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>联系信息</h3>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fas fa-envelope"></i> responsive@example.com</a></li>
+                        <li><a href="#"><i class="fas fa-phone"></i> +86 400 123 4567</a></li>
+                        <li><a href="#"><i class="fas fa-map-marker-alt"></i> 北京市海淀区</a></li>
+                        <li><a href="#"><i class="fas fa-globe"></i> www.responsive-design.cn</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2023 增强响应式设计示例. 使用Flexbox和媒体查询实现显著布局变化.</p>
+                <p>调整浏览器窗口宽度以查看5个不同断点的布局变化</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // 移动端菜单切换
+        const menuToggle = document.getElementById('menu-toggle');
+        const navLinks = document.getElementById('nav-links');
+        
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            
+            // 切换菜单图标
+            const icon = menuToggle.querySelector('i');
+            if (icon.classList.contains('fa-bars')) {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            } else {
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            }
+        });
+        
+        // 更新断点指示器
+        function updateBreakpointIndicator() {
+            const breakpointName = document.getElementById('breakpoint-name');
+            const breakpointRange = document.getElementById('breakpoint-range');
+            const indicatorIcon = document.querySelector('.breakpoint-icon');
+            const width = window.innerWidth;
+            
+            if (width > 1200) {
+                breakpointName.textContent = "桌面 (>1200px)";
+                breakpointRange.textContent = "1200px以上";
+                indicatorIcon.className = "fas fa-desktop breakpoint-icon";
+            } else if (width >= 1025 && width <= 1200) {
+                breakpointName.textContent = "大平板 (1025-1200px)";
+                breakpointRange.textContent = "1025px - 1200px";
+                indicatorIcon.className = "fas fa-laptop breakpoint-icon";
+            } else if (width >= 769 && width <= 1024) {
+                breakpointName.textContent = "平板 (769-1024px)";
+                breakpointRange.textContent = "769px - 1024px";
+                indicatorIcon.className = "fas fa-tablet-alt breakpoint-icon";
+            } else if (width >= 577 && width <= 768) {
+                breakpointName.textContent = "大手机 (577-768px)";
+                breakpointRange.textContent = "577px - 768px";
+                indicatorIcon.className = "fas fa-mobile-alt breakpoint-icon";
+            } else if (width >= 401 && width <= 576) {
+                breakpointName.textContent = "小手机 (401-576px)";
+                breakpointRange.textContent = "401px - 576px";
+                indicatorIcon.className = "fas fa-mobile breakpoint-icon";
+            } else {
+                breakpointName.textContent = "超小设备 (≤400px)";
+                breakpointRange.textContent = "400px及以下";
+                indicatorIcon.className = "fas fa-mobile breakpoint-icon";
+            }
+        }
+        
+        // 初始调用
+        updateBreakpointIndicator();
+        
+        // 监听窗口大小变化
+        window.addEventListener('resize', updateBreakpointIndicator);
+        
+        // 点击导航链接时关闭移动菜单
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    navLinks.classList.remove('active');
+                    const icon = menuToggle.querySelector('i');
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
+            });
+        });
+        
+        // 添加窗口调整时的视觉反馈
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            const indicator = document.querySelector('.breakpoint-indicator');
+            indicator.style.transform = 'scale(1.1)';
+            indicator.style.boxShadow = '0 12px 30px rgba(0, 0, 0, 0.3)';
+            
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                indicator.style.transform = 'scale(1)';
+                indicator.style.boxShadow = '0 8px 20px rgba(0, 0, 0, 0.2)';
+            }, 300);
+        });
+    </script>
+</body>
+</html>
