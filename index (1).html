@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>响应式布局演示</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      min-height: 100vh;
+      color: #fff;
+    }
+
+    /* 添加设备切换控制面板 */
+    .device-switcher {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.8);
+      padding: 15px;
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .switcher-title {
+      font-size: 12px;
+      color: #888;
+      text-align: center;
+      margin-bottom: 5px;
+    }
+
+    .device-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .device-btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .device-btn.desktop {
+      background: #4ecdc4;
+      color: #1a1a2e;
+    }
+
+    .device-btn.tablet {
+      background: #fd79a8;
+      color: #1a1a2e;
+    }
+
+    .device-btn.mobile {
+      background: #ff6b6b;
+      color: #1a1a2e;
+    }
+
+    .device-btn.auto {
+      background: #a18cd1;
+      color: #1a1a2e;
+    }
+
+    .device-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .device-btn.active {
+      outline: 3px solid #fff;
+      outline-offset: 2px;
+    }
+
+    .current-mode {
+      text-align: center;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      font-size: 12px;
+      color: #00d9ff;
+    }
+
+    /* 内容容器用于模拟不同设备宽度 */
+    .viewport-container {
+      transition: all 0.5s ease;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    /* ========== 头部导航 ========== */
+    .header {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(10px);
+      padding: 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #00d9ff, #00ff88);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 30px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: #00d9ff;
+    }
+
+    .menu-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 10px;
+    }
+
+    .menu-toggle span {
+      width: 25px;
+      height: 3px;
+      background: #fff;
+      border-radius: 3px;
+      transition: all 0.3s;
+    }
+
+    /* ========== 主要内容区 ========== */
+    .main-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    /* Hero 区域 - Flexbox布局 */
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 60px;
+      margin-bottom: 80px;
+      min-height: 500px;
+    }
+
+    .hero-text {
+      flex: 1;
+    }
+
+    .hero-text h1 {
+      font-size: 56px;
+      line-height: 1.2;
+      margin-bottom: 20px;
+      background: linear-gradient(90deg, #fff, #00d9ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-text p {
+      font-size: 18px;
+      color: #a0a0a0;
+      margin-bottom: 30px;
+      line-height: 1.8;
+    }
+
+    .hero-btn {
+      display: inline-block;
+      padding: 15px 40px;
+      background: linear-gradient(90deg, #00d9ff, #00ff88);
+      color: #1a1a2e;
+      text-decoration: none;
+      border-radius: 30px;
+      font-weight: 600;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .hero-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(0, 217, 255, 0.3);
+    }
+
+    .hero-image {
+      flex: 1;
+      height: 400px;
+      background: linear-gradient(135deg, #00d9ff33, #00ff8833);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 100px;
+    }
+
+    /* ========== 卡片网格 - CSS Grid布局 ========== */
+    .section-title {
+      text-align: center;
+      font-size: 36px;
+      margin-bottom: 50px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 30px;
+      margin-bottom: 80px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.05);
+      border-radius: 20px;
+      padding: 30px;
+      transition: transform 0.3s, box-shadow 0.3s;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+
+    .card-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 20px;
+    }
+
+    .card:nth-child(1) .card-icon { background: linear-gradient(135deg, #ff6b6b, #ee5a5a); }
+    .card:nth-child(2) .card-icon { background: linear-gradient(135deg, #4ecdc4, #44a08d); }
+    .card:nth-child(3) .card-icon { background: linear-gradient(135deg, #a18cd1, #5d4e8c); }
+    .card:nth-child(4) .card-icon { background: linear-gradient(135deg, #ffeaa7, #dfe6e9); }
+    .card:nth-child(5) .card-icon { background: linear-gradient(135deg, #fd79a8, #e84393); }
+    .card:nth-child(6) .card-icon { background: linear-gradient(135deg, #00cec9, #0984e3); }
+
+    .card h3 {
+      font-size: 20px;
+      margin-bottom: 15px;
+    }
+
+    .card p {
+      color: #a0a0a0;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    /* ========== 特性区域 - Flexbox ========== */
+    .features {
+      display: flex;
+      gap: 40px;
+      margin-bottom: 80px;
+    }
+
+    .feature-main {
+      flex: 2;
+      background: linear-gradient(135deg, rgba(0, 217, 255, 0.1), rgba(0, 255, 136, 0.1));
+      border-radius: 20px;
+      padding: 50px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .feature-main h2 {
+      font-size: 32px;
+      margin-bottom: 20px;
+    }
+
+    .feature-main p {
+      color: #a0a0a0;
+      line-height: 1.8;
+    }
+
+    .feature-sidebar {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .feature-item {
+      background: rgba(255,255,255,0.05);
+      border-radius: 15px;
+      padding: 25px;
+      flex: 1;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .feature-item h4 {
+      margin-bottom: 10px;
+      color: #00d9ff;
+    }
+
+    .feature-item p {
+      font-size: 14px;
+      color: #888;
+    }
+
+    /* ========== 页脚 ========== */
+    .footer {
+      background: rgba(0,0,0,0.3);
+      padding: 60px 20px 30px;
+    }
+
+    .footer-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 40px;
+    }
+
+    .footer-brand h3 {
+      font-size: 24px;
+      margin-bottom: 15px;
+      background: linear-gradient(90deg, #00d9ff, #00ff88);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .footer-brand p {
+      color: #666;
+      line-height: 1.6;
+    }
+
+    .footer-links h4 {
+      margin-bottom: 20px;
+      color: #fff;
+    }
+
+    .footer-links ul {
+      list-style: none;
+    }
+
+    .footer-links li {
+      margin-bottom: 10px;
+    }
+
+    .footer-links a {
+      color: #666;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    .footer-links a:hover {
+      color: #00d9ff;
+    }
+
+    .footer-bottom {
+      max-width: 1400px;
+      margin: 40px auto 0;
+      padding-top: 30px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      text-align: center;
+      color: #444;
+    }
+
+    /* 通过JS类名强制应用不同设备布局 */
+    /* 强制桌面端布局 */
+    .force-desktop .card-grid {
+      grid-template-columns: repeat(4, 1fr) !important;
+    }
+    .force-desktop .hero {
+      flex-direction: row !important;
+      text-align: left !important;
+    }
+    .force-desktop .hero-image {
+      order: 0 !important;
+      height: 400px !important;
+      font-size: 100px !important;
+    }
+    .force-desktop .hero-text h1 {
+      font-size: 56px !important;
+    }
+    .force-desktop .nav-links {
+      display: flex !important;
+      position: static !important;
+      flex-direction: row !important;
+      background: transparent !important;
+    }
+    .force-desktop .menu-toggle {
+      display: none !important;
+    }
+    .force-desktop .features {
+      flex-direction: row !important;
+    }
+    .force-desktop .feature-sidebar {
+      flex-direction: column !important;
+    }
+    .force-desktop .footer-content {
+      grid-template-columns: 2fr 1fr 1fr 1fr !important;
+      text-align: left !important;
+    }
+
+    /* 强制平板端布局 */
+    .force-tablet .card-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+    }
+    .force-tablet .hero {
+      flex-direction: column !important;
+      text-align: center !important;
+    }
+    .force-tablet .hero-image {
+      width: 100% !important;
+      height: 300px !important;
+      order: -1 !important;
+      font-size: 80px !important;
+    }
+    .force-tablet .hero-text h1 {
+      font-size: 40px !important;
+    }
+    .force-tablet .nav-links {
+      display: flex !important;
+      position: static !important;
+      flex-direction: row !important;
+      background: transparent !important;
+      gap: 20px !important;
+    }
+    .force-tablet .menu-toggle {
+      display: none !important;
+    }
+    .force-tablet .features {
+      flex-direction: column !important;
+    }
+    .force-tablet .feature-sidebar {
+      flex-direction: row !important;
+    }
+    .force-tablet .footer-content {
+      grid-template-columns: repeat(2, 1fr) !important;
+    }
+
+    /* 强制手机端布局 */
+    .force-mobile .card-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .force-mobile .hero {
+      flex-direction: column !important;
+      text-align: center !important;
+      min-height: auto !important;
+    }
+    .force-mobile .hero-image {
+      width: 100% !important;
+      height: 200px !important;
+      order: -1 !important;
+      font-size: 60px !important;
+    }
+    .force-mobile .hero-text h1 {
+      font-size: 28px !important;
+    }
+    .force-mobile .hero-text p {
+      font-size: 14px !important;
+    }
+    .force-mobile .nav-links {
+      display: none !important;
+    }
+    .force-mobile .nav-links.active {
+      display: flex !important;
+      position: absolute !important;
+      top: 100% !important;
+      left: 0 !important;
+      right: 0 !important;
+      background: rgba(26, 26, 46, 0.98) !important;
+      flex-direction: column !important;
+      padding: 20px !important;
+      gap: 15px !important;
+      text-align: center !important;
+    }
+    .force-mobile .menu-toggle {
+      display: flex !important;
+    }
+    .force-mobile .header {
+      position: relative !important;
+    }
+    .force-mobile .features {
+      flex-direction: column !important;
+    }
+    .force-mobile .feature-sidebar {
+      flex-direction: column !important;
+    }
+    .force-mobile .feature-main {
+      padding: 30px !important;
+    }
+    .force-mobile .feature-main h2 {
+      font-size: 24px !important;
+    }
+    .force-mobile .footer-content {
+      grid-template-columns: 1fr !important;
+      text-align: center !important;
+    }
+    .force-mobile .section-title {
+      font-size: 24px !important;
+    }
+    .force-mobile .hero-btn {
+      display: block !important;
+      text-align: center !important;
+    }
+
+    /* ========== 原有响应式断点保持不变 ========== */
+    @media (max-width: 1200px) {
+      .viewport-container:not(.force-desktop):not(.force-tablet):not(.force-mobile) .card-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .viewport-container:not(.force-desktop):not(.force-tablet):not(.force-mobile) .hero-text h1 {
+        font-size: 46px;
+      }
+    }
+
+    @media (max-width: 992px) {
+      .viewport-container:not(.force-desktop):not(.force-tablet):not(.force-mobile) .hero {
+        flex-direction: column;
+        text-align: center;
+        gap: 40px;
+      }
+      .viewport-container:not(.force-desktop):not(.force-tablet):not(.force-mobile) .hero-image {
+        width: 100%;
+        height: 300px;
+        order: -1;
+      }
+      .viewport-container:not(.force-desktop):not(.force-tablet):not(.force-mobile) .card-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .viewport-container:not(.force-desktop):not(.force-tablet):not(.force-mobile) .features {
+        flex-direction: column;
+      }
+      .viewport-container:not(.force-desktop):not(.force-tablet):not(.force-mobile) .feature-sidebar {
+        flex-direction: row;
+      }
+      .viewport-container:not(.force-desktop):not(.force-tablet):not(.force-mobile) .footer-content {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .viewport-container:not(.force-desktop):not(.force-tablet):not(.force-mobile) .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: rgba(26, 26, 46, 0.98);
+        flex-direction: column;
+        padding: 20px;
+        gap: 15px;
+        text-align: center;
+      }
+      .viewport-container:not(.force-desktop):not(.force-tablet):not(.force-mobile) .nav-links.active {
+        display: flex;
+      }
+      .viewport-container:not(.force-desktop):not(.force-tablet):not(.force-mobile) .menu-toggle {
+        display: flex;
+      }
+      .viewport-container:not(.force-desktop):not(.force-tablet):not(.force-mobile) .header {
+        position: relative;
+      }
+      .viewport-container:not(.force-desktop):not(.force-tablet):not(.force-mobile) .hero-text h1 {
+        font-size: 32px;
+      }
+      .viewport-container:not(.force-desktop):not(.force-tablet):not(.force-mobile) .hero-text p {
+        font-size: 16px;
+      }
+      .viewport-container:not(.force-desktop):not(.force-tablet):not(.force-mobile) .hero-image {
+        height: 200px;
+        font-size: 60px;
+      }
+      .viewport-container:not(.force-desktop):not(.force-tablet):not(.force-mobile) .card-grid {
+        grid-template-columns: 1fr;
+      }
+      .viewport-container:not(.force-desktop):not(.force-tablet):not(.force-mobile) .feature-sidebar {
+        flex-direction: column;
+      }
+      .viewport-container:not(.force-desktop):not(.force-tablet):not(.force-mobile) .feature-main {
+        padding: 30px;
+      }
+      .viewport-container:not(.force-desktop):not(.force-tablet):not(.force-mobile) .feature-main h2 {
+        font-size: 24px;
+      }
+      .viewport-container:not(.force-desktop):not(.force-tablet):not(.force-mobile) .footer-content {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .viewport-container:not(.force-desktop):not(.force-tablet):not(.force-mobile) .section-title {
+        font-size: 28px;
+      }
+
+      .device-switcher {
+        top: auto;
+        bottom: 20px;
+        right: 50%;
+        transform: translateX(50%);
+      }
+      .device-buttons {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 设备切换控制面板 -->
+  <div class="device-switcher">
+    <div class="switcher-title">点击切换设备视图</div>
+    <div class="device-buttons">
+      <button class="device-btn desktop" onclick="switchDevice('desktop')">
+        <span>🖥️</span> 电脑端
+      </button>
+      <button class="device-btn tablet" onclick="switchDevice('tablet')">
+        <span>📱</span> 平板端
+      </button>
+      <button class="device-btn mobile" onclick="switchDevice('mobile')">
+        <span>📲</span> 手机端
+      </button>
+      <button class="device-btn auto active" onclick="switchDevice('auto')">
+        <span>🔄</span> 自动
+      </button>
+    </div>
+    <div class="current-mode" id="currentMode">当前: 自动响应模式</div>
+  </div>
+
+  <!-- 内容容器 -->
+  <div class="viewport-container" id="viewportContainer">
+    <!-- 头部导航 -->
+    <header class="header">
+      <nav class="nav-container">
+        <div class="logo">ResponsiveUI</div>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#">首页</a></li>
+          <li><a href="#">功能</a></li>
+          <li><a href="#">定价</a></li>
+          <li><a href="#">关于</a></li>
+          <li><a href="#">联系</a></li>
+        </ul>
+        <div class="menu-toggle" id="menuToggle" onclick="toggleMenu()">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </nav>
+    </header>
+
+    <!-- 主要内容 -->
+    <main class="main-content">
+      <!-- Hero区域 - Flexbox -->
+      <section class="hero">
+        <div class="hero-text">
+          <h1>响应式布局<br>完美适配</h1>
+          <p>通过Flexbox和CSS Grid实现的现代响应式设计，自动适应桌面、平板和手机等各种设备尺寸，提供最佳的用户体验。</p>
+          <a href="#" class="hero-btn">开始体验</a>
+        </div>
+        <div class="hero-image">🎨</div>
+      </section>
+
+      <!-- 卡片网格 - CSS Grid -->
+      <h2 class="section-title">核心功能</h2>
+      <section class="card-grid">
+        <div class="card">
+          <div class="card-icon">🚀</div>
+          <h3>极速响应</h3>
+          <p>基于CSS媒体查询，无需JavaScript即可实现流畅的布局切换。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📐</div>
+          <h3>弹性布局</h3>
+          <p>使用Flexbox实现灵活的一维布局，元素自动伸缩适应空间。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🎯</div>
+          <h3>网格系统</h3>
+          <p>CSS Grid提供强大的二维布局能力，轻松创建复杂网格。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📱</div>
+          <h3>移动优先</h3>
+          <p>采用移动优先策略，确保在所有设备上都有出色表现。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🎨</div>
+          <h3>视觉一致</h3>
+          <p>无论屏幕大小如何，都保持品牌视觉的一致性和美观性。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">⚡</div>
+          <h3>性能优化</h3>
+          <p>纯CSS实现，无需额外库，加载快速，性能出色。</p>
+        </div>
+      </section>
+
+      <!-- 特性区域 - Flexbox -->
+      <section class="features">
+        <div class="feature-main">
+          <h2>为什么选择响应式设计？</h2>
+          <p>在当今多设备时代，用户可能通过桌面电脑、笔记本、平板或手机访问您的网站。响应式设计确保您的内容在任何设备上都能完美呈现，提升用户体验，降低跳出率，同时也有利于SEO优化。</p>
+        </div>
+        <div class="feature-sidebar">
+          <div class="feature-item">
+            <h4>🖥️ 桌面端</h4>
+            <p>4列卡片网格，水平Hero布局</p>
+          </div>
+          <div class="feature-item">
+            <h4>📱 平板端</h4>
+            <p>2列卡片网格，垂直Hero布局</p>
+          </div>
+          <div class="feature-item">
+            <h4>📲 手机端</h4>
+            <p>单列布局，汉堡菜单导航</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 页脚 - CSS Grid -->
+    <footer class="footer">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <h3>ResponsiveUI</h3>
+          <p>现代化的响应式设计解决方案，让您的网站在任何设备上都能完美展现。</p>
+        </div>
+        <div class="footer-links">
+          <h4>产品</h4>
+          <ul>
+            <li><a href="#">功能介绍</a></li>
+            <li><a href="#">定价方案</a></li>
+            <li><a href="#">更新日志</a></li>
+          </ul>
+        </div>
+        <div class="footer-links">
+          <h4>资源</h4>
+          <ul>
+            <li><a href="#">文档中心</a></li>
+            <li><a href="#">教程指南</a></li>
+            <li><a href="#">API参考</a></li>
+          </ul>
+        </div>
+        <div class="footer-links">
+          <h4>联系</h4>
+          <ul>
+            <li><a href="#">关于我们</a></li>
+            <li><a href="#">联系方式</a></li>
+            <li><a href="#">加入我们</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 ResponsiveUI. 点击上方按钮或调整浏览器窗口查看布局变化。</p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // 汉堡菜单切换
+    function toggleMenu() {
+      const navLinks = document.getElementById('navLinks');
+      navLinks.classList.toggle('active');
+    }
+
+    // 设备视图切换
+    function switchDevice(device) {
+      const container = document.getElementById('viewportContainer');
+      const modeDisplay = document.getElementById('currentMode');
+      const buttons = document.querySelectorAll('.device-btn');
+      
+      // 移除所有强制布局类
+      container.classList.remove('force-desktop', 'force-tablet', 'force-mobile');
+      
+      // 更新按钮状态
+      buttons.forEach(btn => btn.classList.remove('active'));
+      document.querySelector(`.device-btn.${device}`).classList.add('active');
+      
+      // 应用选择的布局
+      switch(device) {
+        case 'desktop':
+          container.classList.add('force-desktop');
+          modeDisplay.innerHTML = '当前: <strong>电脑端</strong> - 4列卡片 | 水平Hero';
+          modeDisplay.style.color = '#4ecdc4';
+          break;
+        case 'tablet':
+          container.classList.add('force-tablet');
+          modeDisplay.innerHTML = '当前: <strong>平板端</strong> - 2列卡片 | 垂直Hero';
+          modeDisplay.style.color = '#fd79a8';
+          break;
+        case 'mobile':
+          container.classList.add('force-mobile');
+          modeDisplay.innerHTML = '当前: <strong>手机端</strong> - 单列 | 汉堡菜单';
+          modeDisplay.style.color = '#ff6b6b';
+          break;
+        default:
+          modeDisplay.innerHTML = '当前: <strong>自动响应</strong> - 跟随窗口大小';
+          modeDisplay.style.color = '#a18cd1';
+      }
+    }
+  </script>
+</body>
+</html>
